@@ -99,12 +99,13 @@ Future<void> loadThemeMode() async {
   }
 }
 
-/// Flip between light and dark and persist the choice.
-Future<void> toggleThemeMode() async {
-  final bool wasDark = themeNotifier.value == ThemeMode.dark;
-  themeNotifier.value = wasDark ? ThemeMode.light : ThemeMode.dark;
+/// Record the chosen brightness and persist it. The visual switch itself is
+/// done by animated_theme_switcher's `ThemeSwitcher.changeTheme`.
+Future<void> saveThemeMode(Brightness brightness) async {
+  final bool dark = brightness == Brightness.dark;
+  themeNotifier.value = dark ? ThemeMode.dark : ThemeMode.light;
   try {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kThemePrefKey, wasDark ? 'light' : 'dark');
+    await prefs.setString(_kThemePrefKey, dark ? 'dark' : 'light');
   } catch (_) {/* ignore persistence errors */}
 }

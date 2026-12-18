@@ -1,3 +1,4 @@
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:flutter/material.dart';
 
 import '../models/task.dart';
@@ -394,14 +395,22 @@ class _HomeScreenState extends State<HomeScreen>
           elevation: 0,
           actionsPadding: const EdgeInsets.only(right: 4),
           actions: [
-            IconButton(
-              tooltip: dark ? 'Light mode' : 'Dark mode',
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                color: AppColors.crimson,
+            ThemeSwitcher(
+              clipper: const ThemeSwitcherCircleClipper(),
+              builder: (switcherContext) => IconButton(
+                tooltip: dark ? 'Light mode' : 'Dark mode',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  color: AppColors.crimson,
+                ),
+                onPressed: () {
+                  final next = dark ? Brightness.light : Brightness.dark;
+                  ThemeSwitcher.of(switcherContext)
+                      .changeTheme(theme: buildAppTheme(next));
+                  saveThemeMode(next);
+                },
               ),
-              onPressed: toggleThemeMode,
             ),
             IconButton(
               tooltip: 'Special Dates',

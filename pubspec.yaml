@@ -43,6 +43,7 @@ dependencies:
   firebase_auth: ^6.5.7
   firebase_crashlytics: ^5.2.7
   image_picker: ^1.2.3
+  animated_theme_switcher: ^2.0.10
 
 dev_dependencies:
   flutter_test:

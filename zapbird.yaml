@@ -1,0 +1,34 @@
+# Zapbird settings for your own app build.
+#
+# While you develop, the Zapbird runner already has every permission, so
+# nothing here changes the preview. Before you build for the App Store or
+# Google Play, run:
+#   zapbird config apply   writes these into Info.plist and AndroidManifest.xml
+#   zapbird config check   lists what is still missing
+# zapbird start adds a permission here when your code starts using a
+# package that needs one. Write each reason for your users: iOS shows it
+# when it asks, and Apple rejects vague ones.
+version: 1
+
+app:
+  # The name under the app icon. Leave it out to keep the one in the project.
+  # name: My App
+
+permissions:
+  camera:
+    used_by: [image_picker]
+    reason: "TODO: say why your app uses the camera, e.g. Take a photo for your profile picture."
+  internet:
+    used_by: [cloud_firestore, firebase_auth, firebase_core]
+  notifications:
+    used_by: [flutter_local_notifications]
+  photos:
+    used_by: [image_picker]
+    reason: "SiSi needs access to your photos so you can share them in your Common feed."
+
+# Anything else, written into the files as it is:
+# ios:
+#   info_plist:
+#     LSApplicationQueriesSchemes: [https]
+# android:
+#   permissions: [WAKE_LOCK]

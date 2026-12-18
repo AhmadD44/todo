@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -88,16 +89,19 @@ class LoveNotesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: themeNotifier,
-      builder: (context, mode, _) {
+    // ThemeProvider owns the active ThemeData so the light/dark switch can
+    // animate as a circular reveal (see the toggle in HomeScreen).
+    return ThemeProvider(
+      initTheme: buildAppTheme(themeNotifier.value == ThemeMode.dark
+          ? Brightness.dark
+          : Brightness.light),
+      builder: (context, theme) {
         return MaterialApp(
           title: 'sisi notes',
           debugShowCheckedModeBanner: false,
           navigatorKey: navigatorKey,
-          theme: buildAppTheme(Brightness.light),
-          darkTheme: buildAppTheme(Brightness.dark),
-          themeMode: mode,
+          theme: theme,
+          builder: (context, child) => ThemeSwitchingArea(child: child!),
           home: const _Root(),
         );
       },
