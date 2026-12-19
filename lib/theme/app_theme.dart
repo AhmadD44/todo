@@ -1,3 +1,4 @@
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -108,4 +109,22 @@ Future<void> saveThemeMode(Brightness brightness) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kThemePrefKey, dark ? 'dark' : 'light');
   } catch (_) {/* ignore persistence errors */}
+}
+
+
+/// Duration of the light/dark circular reveal.
+const Duration kThemeSwitchDuration = Duration(milliseconds: 700);
+
+/// Circular reveal like [ThemeSwitcherCircleClipper], but eased. The package
+/// drives its controller linearly, which feels abrupt; easing the radius makes
+/// the reveal start gently and settle softly (same on Android and iOS).
+class EasedCircleClipper extends ThemeSwitcherCircleClipper {
+  const EasedCircleClipper();
+
+  @override
+  Path getClip(Size size, Offset? offset, double? sizeRate) => super.getClip(
+        size,
+        offset,
+        Curves.easeInOutCubic.transform((sizeRate ?? 0).clamp(0.0, 1.0)),
+      );
 }

@@ -31,6 +31,10 @@ class CommonTab extends StatefulWidget {
 
 class _CommonTabState extends State<CommonTab> {
   String? _code;
+
+  // Cached per code so rebuilds don't resubscribe and flash the spinner.
+  String? _feedCode;
+  Stream<List<CommonNote>>? _feedStream;
   String? _name;
   bool _loading = true;
 
@@ -391,7 +395,11 @@ class _CommonTabState extends State<CommonTab> {
 
   Widget _buildFeed() {
     return StreamBuilder<List<CommonNote>>(
-      stream: CommonService.watch(_code!),
+      stream: (_feedCode == _code ? _feedStream : null) ??
+          (() {
+            _feedCode = _code;
+            return _feedStream = CommonService.watch(_code!);
+          })(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(

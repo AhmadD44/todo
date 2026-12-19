@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'firebase_options.dart';
 import 'services/common_service.dart';
@@ -92,6 +93,7 @@ class LoveNotesApp extends StatelessWidget {
     // ThemeProvider owns the active ThemeData so the light/dark switch can
     // animate as a circular reveal (see the toggle in HomeScreen).
     return ThemeProvider(
+      duration: kThemeSwitchDuration,
       initTheme: buildAppTheme(themeNotifier.value == ThemeMode.dark
           ? Brightness.dark
           : Brightness.light),
@@ -101,7 +103,17 @@ class LoveNotesApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           navigatorKey: navigatorKey,
           theme: theme,
-          builder: (context, child) => ThemeSwitchingArea(child: child!),
+          builder: (context, child) {
+            // iOS (and Android) status-bar icons must flip with the theme,
+            // otherwise they vanish against the new background.
+            final dark = Theme.of(context).brightness == Brightness.dark;
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: ThemeSwitchingArea(child: child!),
+            );
+          },
           home: const _Root(),
         );
       },

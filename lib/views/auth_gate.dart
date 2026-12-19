@@ -20,6 +20,10 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
+  // Created once: a new stream per build() would flash the spinner on every
+  // rebuild (e.g. when the theme-switch animation ends).
+  Stream<User?>? _authStream;
+
   @override
   Widget build(BuildContext context) {
     // If Firebase failed to initialise there's no auth — fall back to the app
@@ -27,7 +31,7 @@ class _AuthGateState extends State<AuthGate> {
     if (!CommonService.isReady) return const HomeScreen();
 
     return StreamBuilder<User?>(
-      stream: AuthService.authState(),
+      stream: _authStream ??= AuthService.authState(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return _loading();

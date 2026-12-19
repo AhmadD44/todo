@@ -1,5 +1,6 @@
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/task.dart';
 import '../services/auth_service.dart';
@@ -42,6 +43,21 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   String? get _uid => AuthService.uid;
+
+  // Cached so rebuilds reuse the same subscription instead of flashing the
+  // loading spinner.
+  String? _streamUid;
+  Stream<List<Task>>? _tasksStream;
+
+  Stream<List<Task>>? get _tasks {
+    final uid = _uid;
+    if (uid == null) return null;
+    if (uid != _streamUid || _tasksStream == null) {
+      _streamUid = uid;
+      _tasksStream = UserRepository.tasksStream(uid);
+    }
+    return _tasksStream;
+  }
 
   /// Re-arm the signed-in user's reminders once, on entering the app —
   /// personal dates plus any shared with a partner.
@@ -396,15 +412,24 @@ class _HomeScreenState extends State<HomeScreen>
           actionsPadding: const EdgeInsets.only(right: 4),
           actions: [
             ThemeSwitcher(
-              clipper: const ThemeSwitcherCircleClipper(),
+              clipper: const EasedCircleClipper(),
               builder: (switcherContext) => IconButton(
                 tooltip: dark ? 'Light mode' : 'Dark mode',
                 visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                  color: AppColors.crimson,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  transitionBuilder: (child, anim) => RotationTransition(
+                    turns: Tween<double>(begin: 0.75, end: 1).animate(anim),
+                    child: FadeTransition(opacity: anim, child: child),
+                  ),
+                  child: Icon(
+                    dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                    key: ValueKey<bool>(dark),
+                    color: AppColors.crimson,
+                  ),
                 ),
                 onPressed: () {
+                  HapticFeedback.lightImpact();
                   final next = dark ? Brightness.light : Brightness.dark;
                   ThemeSwitcher.of(switcherContext)
                       .changeTheme(theme: buildAppTheme(next));
@@ -495,7 +520,7 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ),
         body: StreamBuilder<List<Task>>(
-          stream: _uid == null ? null : UserRepository.tasksStream(_uid!),
+          stream: _tasks,
           builder: (context, snapshot) {
             if (snapshot.hasError && !snapshot.hasData) {
               return const StreamError(message: 'Couldn\'t load your notes.');
